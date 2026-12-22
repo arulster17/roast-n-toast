@@ -324,7 +324,9 @@ body.r-play{overflow:hidden}
 .rn-go .pri{flex:1;font-size:28px;font-weight:700}
 .rn-done{flex:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0 16px;border-radius:12px;border:1px solid var(--h-line);font-size:20px}
 .rn-sub{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px}
-.rn-sub>div{display:flex;gap:8px}
+.rn-sub>div{flex:1;display:flex;align-items:center;gap:8px}
+.rn-sub .lnk{font-size:14px}
+.rn-sub [data-act=finale]{margin-left:auto}/* ends the show: kept away from the everyday buttons */
 .rn-sub .kbd{color:var(--h-muted);font-size:13px}
 .rn-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
 .rn-cue{flex:none;padding:10px 16px;border-radius:10px;background:var(--h-panel);border-left:4px solid var(--h-acc);font-size:21px;line-height:1.35;overflow-wrap:anywhere}

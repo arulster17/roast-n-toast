@@ -684,7 +684,7 @@ function createHost(root){
     else if(a==='finale')setState({phase:'end'});
     else if(a==='replayanim')setState({replay:(S.state.replay||0)+1});
   }
-  function primary(){var ph=S.state.phase;if(ph==='lobby'||!curQ())act('start0');else if(ph==='collect')act('reveal');else if(ph==='reveal')act('next');else if(H.mode!=='run')act('lobby')}
+  function primary(){var ph=S.state.phase;if(H.mode==='run'&&(ph==='end'||!S.loaded.state))return;if(ph==='lobby'||!curQ())act('start0');else if(ph==='collect')act('reveal');else if(ph==='reveal')act('next');else act('lobby')}
   /* --- Run mode: the day-of screen. Setup (everything above) stays in the page, hidden. The TV preview and the answer list move between the two, so there is only ever one of each. --- */
   var hostEl=$r('.host'),ansEl=$r('#col-m .h-sec'),modeKey='rt_hostmode',modeSet=false,peekAt='';
   $r('.h-brand').insertAdjacentHTML('afterend','<div class="seg mode" role="group" aria-label="Console mode"><button type="button" data-mode="setup">Setup</button><button type="button" data-mode="run">Run</button></div>');
@@ -700,22 +700,23 @@ function createHost(root){
   function setMode(m){modeSet=true;if(m!==H.mode)showMode(m);try{localStorage.setItem(modeKey,m)}catch(e){}}
   function put(sel,h){var el=$r(sel);if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
   function updRun(){
-    var q=curQ(),i=qIndex(),ph=q||S.state.phase==='end'?S.state.phase:'lobby',n=S.qs.length,answered=new Set(S.answers.map(function(a){return a.g})).size,tot=Math.max(S.guests.length,answered);
-    var last=i+1>=n,live=ph==='collect'||ph==='reveal',st,big,sub=[],next='',at=S.state.qid+ph;
-    function sm(a,l){sub.push('<button class="hbtn sm" type="button" data-act="'+a+'">'+l+'</button>')}
+    var q=curQ(),i=qIndex(),ph=!S.loaded.state||!S.loaded.qs?'load':q||S.state.phase==='end'?S.state.phase:'lobby',n=S.qs.length,answered=new Set(S.answers.map(function(a){return a.g})).size,tot=Math.max(S.guests.length,answered);
+    var last=i+1>=n,live=ph==='collect'||ph==='reveal',st,big,box='',sub=[],next='',at=S.state.qid+ph;
+    function sm(a,l,c){sub.push('<button class="'+(c||'hbtn sm')+'" type="button" data-act="'+a+'">'+l+'</button>')}
     if(at!==peekAt){peekAt=at;H.pv='live'}/* a peek ends with the step it was opened on, so the preview goes back to what the room sees */
-    if(ph==='lobby'){st='<b>Lobby</b><span>'+S.guests.length+' joined</span>';big=['start0','Start game'];next=n?'<b>First question</b>'+esc(S.qs[0].text):'<b>No questions yet</b>Add them in Setup.'}
-    else if(ph==='end'){st='<b>Finale</b><span>Toast screen showing</span>';sm('lobby','Back to lobby')}
+    if(ph==='load'){st='<b>Loading</b>';box='One moment.'}
+    else if(ph==='lobby'){st='<b>Waiting to start</b><span>'+S.guests.length+' joined</span>';big=['start0','Start game'];next=n?'<b>First question</b>'+esc(S.qs[0].text):'<b>No questions yet</b>Add them in Setup.'}
+    else if(ph==='end'){st='<b>Finale</b><span>The final message is on the TV</span>';box='All done. You can leave this on the TV as long as you like.';sm('lobby','Back to lobby','lnk')}
     else{
       st='<b>Question '+(i+1)+' of '+n+'</b><span>'+(ph==='collect'?answered+' of '+tot+' answered'+(S.state.locked?', closed':''):'Results showing, '+answered+' answered')+'</span>';
       next='<b>Up next</b>'+(last?'Finale':esc(S.qs[i+1].text));
-      if(ph==='collect'){big=['reveal','Show results'];sm('lock',S.state.locked?'Reopen answers':'Close answers')}
-      else{big=['next',last?'Finale':'Next question'];sm('reopen','Reopen answers');if(q.kind==='text'&&displayFor(q)==='cloud')sm('replayanim','Replay animation')}
-      if(ph==='collect'||!last)sm('finale','Skip to finale');
+      if(ph==='collect'){big=['reveal','Show results'];sm('lock',S.state.locked?'Take more answers':'Stop taking answers')}
+      else{big=['next',last?'Show the finale':'Next question'];sm('reopen','Hide results, take more answers');if(q.kind==='text'&&displayFor(q)==='cloud')sm('replayanim','Replay animation')}
+      if(ph==='collect'||!last)sm('finale','Skip to finale','lnk');
     }
     put('#rn-st',st);
-    put('#rn-go','<button class="hbtn" type="button" data-act="prev"'+(i>0||(ph==='end'&&q)?'':' disabled')+'>Back</button>'+(big?'<button class="hbtn pri" type="button" data-act="'+big[0]+'"'+(n?'':' disabled')+'>'+big[1]+'</button>':'<div class="rn-done">That was the last step. The finale is on the TV.</div>'));
-    put('#rn-sub',sub.join(''));put('#rn-kbd',(big?'→ or Space: next · ':'')+'←: back');
+    put('#rn-go','<button class="hbtn" type="button" data-act="prev"'+(i>0||(ph==='end'&&q)?'':' disabled')+'>Back</button>'+(big?'<button class="hbtn pri" type="button" data-act="'+big[0]+'"'+(n?'':' disabled')+'>'+big[1]+'</button>':'<div class="rn-done">'+box+'</div>'));
+    put('#rn-sub',sub.join(''));put('#rn-kbd',ph==='load'?'':(big?'→ or Space: next · ':'')+'←: back');
     var cue=live?clean(q.cue):'';$r('#rn-cue').hidden=!cue;put('#rn-cue','<b>Your cue</b>'+esc(cue));
     $r('#rn-next').hidden=!next;put('#rn-next',next);
     var pk=H.pv==='peek';$r('.rn-pv').classList.toggle('pk',pk);
