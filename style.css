@@ -302,6 +302,46 @@ body.r-play{overflow:hidden}
 .linkbox input{flex:1;min-width:0}
 .hqr{background:#fff;padding:8px;border-radius:8px;line-height:0;align-self:flex-start}
 .btnrow{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+/* Run mode: one column for the day itself. The step controls stay put; the part below scrolls only if the window is very short. */
+.h-bar .h-brand,.h-bar .h-chips{flex:1}
+.h-bar .h-chips{justify-content:flex-end}
+.seg.mode{align-self:center}
+.seg.mode button{padding:5px 20px;font-size:14px}
+.seg.mode button.on{background:var(--h-text);color:var(--h-bg)}
+.rn,.host.run .h-grid{display:none}
+.host.run{height:100vh;overflow:hidden}
+.host.run .rn{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;width:100%;max-width:1080px;margin:0 auto;padding:14px 24px 16px}
+@media (min-width:1600px){.host.run .rn{max-width:1400px}}
+.rn-top{flex:none;display:flex;flex-direction:column;gap:10px}
+.rn-st{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:20px}
+.rn-st b{font-size:24px;font-weight:700;margin-right:14px}
+.rn .clock{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.rn .clock.idle{color:var(--h-muted)}
+.rn .clock.near{color:var(--h-acc)}
+.rn .clock.over{color:var(--h-bad)}
+.rn-go{display:flex;gap:10px}
+.rn-go .hbtn{min-height:72px;padding:0 24px;font-size:16px;border-radius:12px}
+.rn-go .pri{flex:1;font-size:28px;font-weight:700}
+.rn-done{flex:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0 16px;border-radius:12px;border:1px solid var(--h-line);font-size:20px}
+.rn-sub{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px}
+.rn-sub>div{display:flex;gap:8px}
+.rn-sub .kbd{color:var(--h-muted);font-size:13px}
+.rn-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.rn-cue{flex:none;padding:10px 16px;border-radius:10px;background:var(--h-panel);border-left:4px solid var(--h-acc);font-size:21px;line-height:1.35;overflow-wrap:anywhere}
+.rn-cue b,.rn-next b{color:var(--h-muted);font-size:14px;font-weight:600;margin-right:10px}
+.rn-next{flex:none;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* caption and Peek sit beside the preview, so a short laptop screen keeps the height for the picture */
+.rn-pv{flex:3 1 0;min-height:210px;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;grid-template-rows:minmax(0,1fr);gap:12px;margin-top:4px}
+.rn-cap{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-weight:600;color:var(--h-muted)}
+.rn-pv.pk .rn-cap span{color:var(--h-acc)}
+.rn-tv{container-type:size}
+.rn-tv .pv-box{width:min(100cqw,177.78cqh);height:auto;margin:0 auto}
+.rn-pv.pk .pv-box{border-color:var(--h-acc)}
+.rn-ans{flex:2 1 0;min-height:150px;display:flex}
+.rn-ans .h-sec{flex:1;min-width:0;min-height:0}
+.rn-ans .h-title{font-size:14px}
+.rn-ans .mlist{max-height:none;min-height:0;font-size:16px}
+.rn-ans .mrow .lnk{font-size:15px;padding:5px 4px}
 /* host sign-in */
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .login-c{width:100%;max-width:340px;display:flex;flex-direction:column;gap:16px}

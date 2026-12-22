@@ -599,9 +599,8 @@ function createHost(root){
     var cue=$r('#cue');if(q&&q.cue&&ph!=='lobby'&&ph!=='end'){cue.hidden=false;cue.innerHTML='<b>Cue</b>'+esc(q.cue)}else cue.hidden=true;
   }
   function updClock(){
-    var el=$r('[data-k=clock]');if(!el)return;var st=S.state,tm=(cfg().targetMins||15)*60000;
-    if(!st.startedAt){el.textContent='0:00 / '+fmtT(tm);el.className='clock idle';return}
-    var e=(st.endedAt||Date.now())-st.startedAt;el.textContent=fmtT(e)+' / '+fmtT(tm);el.className='clock'+(e>tm?' over':e>tm*0.8?' near':'');
+    var st=S.state,tm=(cfg().targetMins||15)*60000,e=st.startedAt?(st.endedAt||Date.now())-st.startedAt:0;
+    $$('[data-k=clock]',root).forEach(function(el){el.textContent=fmtT(e)+' / '+fmtT(tm);el.className='clock'+(!st.startedAt?' idle':e>tm?' over':e>tm*0.8?' near':'')});
   }
   var clockT=setInterval(updClock,1000);
   function updMod(){
@@ -685,7 +684,52 @@ function createHost(root){
     else if(a==='finale')setState({phase:'end'});
     else if(a==='replayanim')setState({replay:(S.state.replay||0)+1});
   }
-  function primary(){var ph=S.state.phase;if(ph==='lobby'||!curQ())act('start0');else if(ph==='collect')act('reveal');else if(ph==='reveal')act('next');else act('lobby')}
+  function primary(){var ph=S.state.phase;if(ph==='lobby'||!curQ())act('start0');else if(ph==='collect')act('reveal');else if(ph==='reveal')act('next');else if(H.mode!=='run')act('lobby')}
+  /* --- Run mode: the day-of screen. Setup (everything above) stays in the page, hidden. The TV preview and the answer list move between the two, so there is only ever one of each. --- */
+  var hostEl=$r('.host'),ansEl=$r('#col-m .h-sec'),modeKey='rt_hostmode',modeSet=false,peekAt='';
+  $r('.h-brand').insertAdjacentHTML('afterend','<div class="seg mode" role="group" aria-label="Console mode"><button type="button" data-mode="setup">Setup</button><button type="button" data-mode="run">Run</button></div>');
+  hostEl.insertAdjacentHTML('beforeend','<main class="rn"><div class="rn-top"><div class="rn-st"><div id="rn-st"></div><span class="clock" data-k="clock" title="Elapsed against your target. Only you see this."></span></div><div class="rn-go" id="rn-go"></div><div class="rn-sub"><div id="rn-sub"></div><span class="kbd" id="rn-kbd" aria-hidden="true"></span></div></div><div class="rn-body"><div class="rn-cue" id="rn-cue" hidden></div><div class="rn-next" id="rn-next"></div><div class="rn-pv"><div class="rn-cap" id="rn-cap"></div><div class="rn-tv" id="rn-tv"></div></div><div class="rn-ans" id="rn-ans"></div></div></main>');
+  function showMode(m){
+    var run=m==='run';H.mode=m;hostEl.classList.toggle('run',run);
+    if(run){H.pvSetup=H.pv;H.pv='live'}else if(H.pvSetup){H.pv=H.pvSetup;H.pvSetup=null}
+    $r(run?'#rn-tv':'.pv-tv').appendChild($r('#pvtv'));$r(run?'#rn-ans':'#col-m').appendChild(ansEl);
+    $$('[data-mode]',root).forEach(function(b){b.classList.toggle('on',b.dataset.mode===m);b.setAttribute('aria-pressed',b.dataset.mode===m)});
+    if(!run)window.dispatchEvent(new Event('resize'));/* the phone preview cannot fit its text while hidden */
+    tick();
+  }
+  function setMode(m){modeSet=true;if(m!==H.mode)showMode(m);try{localStorage.setItem(modeKey,m)}catch(e){}}
+  function put(sel,h){var el=$r(sel);if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
+  function updRun(){
+    var q=curQ(),i=qIndex(),ph=q||S.state.phase==='end'?S.state.phase:'lobby',n=S.qs.length,answered=new Set(S.answers.map(function(a){return a.g})).size,tot=Math.max(S.guests.length,answered);
+    var last=i+1>=n,live=ph==='collect'||ph==='reveal',st,big,sub=[],next='',at=S.state.qid+ph;
+    function sm(a,l){sub.push('<button class="hbtn sm" type="button" data-act="'+a+'">'+l+'</button>')}
+    if(at!==peekAt){peekAt=at;H.pv='live'}/* a peek ends with the step it was opened on, so the preview goes back to what the room sees */
+    if(ph==='lobby'){st='<b>Lobby</b><span>'+S.guests.length+' joined</span>';big=['start0','Start game'];next=n?'<b>First question</b>'+esc(S.qs[0].text):'<b>No questions yet</b>Add them in Setup.'}
+    else if(ph==='end'){st='<b>Finale</b><span>Toast screen showing</span>';sm('lobby','Back to lobby')}
+    else{
+      st='<b>Question '+(i+1)+' of '+n+'</b><span>'+(ph==='collect'?answered+' of '+tot+' answered'+(S.state.locked?', closed':''):'Results showing, '+answered+' answered')+'</span>';
+      next='<b>Up next</b>'+(last?'Finale':esc(S.qs[i+1].text));
+      if(ph==='collect'){big=['reveal','Show results'];sm('lock',S.state.locked?'Reopen answers':'Close answers')}
+      else{big=['next',last?'Finale':'Next question'];sm('reopen','Reopen answers');if(q.kind==='text'&&displayFor(q)==='cloud')sm('replayanim','Replay animation')}
+      if(ph==='collect'||!last)sm('finale','Skip to finale');
+    }
+    put('#rn-st',st);
+    put('#rn-go','<button class="hbtn" type="button" data-act="prev"'+(i>0||(ph==='end'&&q)?'':' disabled')+'>Back</button>'+(big?'<button class="hbtn pri" type="button" data-act="'+big[0]+'"'+(n?'':' disabled')+'>'+big[1]+'</button>':'<div class="rn-done">That was the last step. The finale is on the TV.</div>'));
+    put('#rn-sub',sub.join(''));put('#rn-kbd',(big?'→ or Space: next · ':'')+'←: back');
+    var cue=live?clean(q.cue):'';$r('#rn-cue').hidden=!cue;put('#rn-cue','<b>Your cue</b>'+esc(cue));
+    $r('#rn-next').hidden=!next;put('#rn-next',next);
+    var pk=H.pv==='peek';$r('.rn-pv').classList.toggle('pk',pk);
+    put('#rn-cap','<span>'+(pk?'Peek: results so far. Only you see this.':'What the room sees')+'</span>'+(ph==='collect'?'<button class="hbtn sm" type="button" data-peek="1" aria-pressed="'+pk+'">'+(pk?'Stop peeking':'Peek at results')+'</button>':''));
+    $r('#rn-ans').hidden=!(live&&q.kind==='text');
+  }
+  root.addEventListener('click',function(e){
+    var el=e.target.closest('button');if(!el)return;
+    if(el.dataset.mode)setMode(el.dataset.mode);
+    else if(el.dataset.peek){H.pv=H.pv==='peek'?'live':'peek';tick()}
+    if(H.mode==='run'&&e.detail)el.blur();/* after a mouse click, Space means "next" again, not "press that button again" */
+  });
+  var stored=null;try{stored=localStorage.getItem(modeKey)}catch(e){}
+  showMode(stored==='run'?'run':'setup');
   /* --- events --- */
   root.addEventListener('click',async function(e){
     var el=e.target.closest('button,[data-q]');if(!el)return;
@@ -739,9 +783,10 @@ function createHost(root){
   window.addEventListener('keydown',onKey);
   var first=true;
   function update(){
+    if(!modeSet&&S.loaded.state)setMode(S.state.qid&&(S.state.phase==='collect'||S.state.phase==='reveal')?'run':H.mode);
     if(first&&S.loaded.qs){first=false;if(!H.edit&&S.qs.length)H.edit=(curQ()||S.qs[0]).id;showTab(H.tab)}
     if(H.edit&&!selQ()&&S.loaded.qs){H.edit=S.qs[0]?S.qs[0].id:null;if(H.tab==='edit')buildEditor()}
-    updChips();updList();updCtl();updMod();updSeg();
+    updChips();updList();updCtl();if(H.mode==='run')updRun();updMod();updSeg();
     H.tv.update(pvCtx());H.ph.update();
   }
   return {update:update,destroy:function(){window.removeEventListener('keydown',onKey);clearInterval(clockT);H.tv.destroy();H.ph.destroy()}};
