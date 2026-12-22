@@ -85,14 +85,15 @@ function setPhoneLang(l){phoneLang=l;try{localStorage.setItem('rt_lang',l)}catch
 function tvLang(){var l=cfg().tvLang;return isLang(l)?l:LANGS[0].id}
 
 /* ================= constants ================= */
-/* v, vq / w, wq: Devanagari partners for the display and body fonts, loaded only once Devanagari is on screen (see showDeva) */
+/* v, vq / w, wq: Devanagari partners for the display and body fonts, loaded only once Devanagari is on screen (see showDeva).
+   Check a new one inside lang="mr" with पार्टी, श्रीखंड, उठल्यावर: some (Martel, Palanquin Dark) break joined letters there. */
 var FONT_PAIRS={
   stage:{name:'Stage: Bricolage + DM Sans',d:'Bricolage Grotesque',dw:800,dq:'Bricolage+Grotesque:wght@700;800',b:'DM Sans',bq:'DM+Sans:wght@400;500;700',v:'Anek Devanagari',vq:'Anek+Devanagari:wght@800',w:'Hind',wq:'Hind:wght@400;500;600;700'},
-  gala:{name:'Gala: Playfair + Lato',d:'Playfair Display',dw:800,dq:'Playfair+Display:wght@700;800',b:'Lato',bq:'Lato:wght@400;700',v:'Martel',vq:'Martel:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
+  gala:{name:'Gala: Playfair + Lato',d:'Playfair Display',dw:800,dq:'Playfair+Display:wght@700;800',b:'Lato',bq:'Lato:wght@400;700',v:'Noto Serif Devanagari',vq:'Noto+Serif+Devanagari:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   poster:{name:'Poster: Archivo Black + Archivo',d:'Archivo Black',dw:400,dq:'Archivo+Black',b:'Archivo',bq:'Archivo:wght@400;500;700',v:'Anek Devanagari',vq:'Anek+Devanagari:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   arcade:{name:'Arcade: Bungee + Nunito',d:'Bungee',dw:400,dq:'Bungee',b:'Nunito',bq:'Nunito:wght@400;600;700',v:'Baloo 2',vq:'Baloo+2:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   friendly:{name:'Friendly: Baloo 2 + Nunito',d:'Baloo 2',dw:800,dq:'Baloo+2:wght@700;800',b:'Nunito',bq:'Nunito:wght@400;600;700',v:'Baloo 2',vq:'Baloo+2:wght@700;800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
-  edgy:{name:'Edgy: Syne + Manrope',d:'Syne',dw:800,dq:'Syne:wght@700;800',b:'Manrope',bq:'Manrope:wght@400;500;700',v:'Palanquin Dark',vq:'Palanquin+Dark:wght@700',w:'Hind',wq:'Hind:wght@400;500;600;700'}
+  edgy:{name:'Edgy: Syne + Manrope',d:'Syne',dw:800,dq:'Syne:wght@700;800',b:'Manrope',bq:'Manrope:wght@400;500;700',v:'Poppins',vq:'Poppins:wght@800',w:'Hind',wq:'Hind:wght@400;500;600;700'}
 };
 var DEVA_SYS="'Kohinoor Devanagari','Noto Sans Devanagari','Nirmala UI'";
 var PRESETS={

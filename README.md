@@ -29,6 +29,12 @@ Repository Settings > Pages > Build from branch `main`, folder `/ (root)`. Your 
 ### 4. Try it
 Open `#host`, sign in, press "Start game", then open `#play` on a phone. Setup > "Add 12 sample answers" rehearses a question with fake guests.
 
+## English and Marathi
+- **Write it:** in the host console every question, choice, photo caption and hint has a Marathi box under the English one. Setup has the same for the title, welcome line and finale. Leave a Marathi box blank and the English shows instead.
+- **Check it:** the English / Marathi buttons above the preview change only the host's previews.
+- **TV:** "TV language", under the main game buttons, switches the TV. It follows within a moment, no reload.
+- **Phones:** each guest picks a language the first time they open the game and can switch any time from the top corner. Votes count together whatever the language. Typed answers show exactly as typed.
+
 ## Try it locally (no Supabase needed)
 From the repo root run `python3 -m http.server 8000`. Then open these as tabs in one browser:
 - `http://localhost:8000/dev/#host` (any email, password `host`)
