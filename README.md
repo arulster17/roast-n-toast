@@ -9,6 +9,13 @@ Static site (GitHub Pages) + Supabase (live data, host login, photo storage). Gu
 - TV: `https://YOUR-SITE/#tv`
 - Host console: `https://YOUR-SITE/#host` (sign-in required)
 
+## Hosting: Setup and Run
+The host console has two modes, switched at the top of the page. Switching never changes the game or the TV.
+- **Run** is for the day, on a laptop. Press the big yellow button to move on; it always names the next step. Right arrow or Space does the same, Back or left arrow goes back one step. It also shows your cue, what comes next, what the room sees, and written answers with Pick and Hide. Nothing in Run can delete answers.
+- **Setup** is for getting ready: questions, photos, theme, links, rehearsal and resets.
+
+The console opens in Run while a question is live, otherwise in the mode last used in that browser (Setup the first time).
+
 ## Set up (about 15 minutes)
 
 ### 1. Supabase
@@ -27,7 +34,7 @@ Put the two values into `config.js`, commit, push.
 Repository Settings > Pages > Build from branch `main`, folder `/ (root)`. Your address is `https://<user>.github.io/<repo>/`.
 
 ### 4. Try it
-Open `#host`, sign in, press "Start game", then open `#play` on a phone. Setup > "Add 12 sample answers" rehearses a question with fake guests.
+Open `#host`, sign in, press "Start game", then open `#play` on a phone. In Setup mode, the Setup tab > "Add 12 sample answers" rehearses a question with fake guests.
 
 ## Try it locally (no Supabase needed)
 From the repo root run `python3 -m http.server 8000`. Then open these as tabs in one browser:
