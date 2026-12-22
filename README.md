@@ -16,6 +16,14 @@ The host console has two modes, switched at the top of the page. Switching never
 
 The console opens in Run while a question is live, otherwise in the mode last used in that browser (Setup the first time).
 
+Showed the results too early? Press "Hide results, take more answers". Back goes to the previous question instead.
+
+Before you hand over the laptop:
+1. In Setup, read the host cues. Run shows them large, so write them as things to say or do on the night.
+2. Clear the last event: Setup mode, the Setup tab, "Clear all, back to lobby". This deletes every stored answer and guest for good, and the console has no export, so save a copy first if you want to keep them.
+3. Open the TV page on the TV.
+4. Click **Run** on that laptop, so the console opens there next time.
+
 ## Set up (about 15 minutes)
 
 ### 1. Supabase
