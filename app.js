@@ -9,8 +9,8 @@ function uid(){return Math.random().toString(36).slice(2,9)}
 function clean(s){return String(s==null?'':s).replace(/\s+/g,' ').trim()}
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
 /* Merge key for free-text answers. Accents on Latin letters and emoji joiners are dropped; vowel signs of other scripts (Devanagari matras) are part of the word and stay.
-   Devanagari spellings that read the same share a key: with or without nukta (also ऱ्य / र्‍य), ॲ typed three ways, and ५० / 50. */
-function normKey(s){var k=s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u093c\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe00-\ufe0f\ufe20-\ufe2f\u{e0100}-\u{e01ef}]/gu,'').replace(/[^\p{L}\p{M}\p{N}\s]/gu,'').replace(/अॅ|ऍ/g,'ॲ').replace(/[०-९]/g,function(d){return d.charCodeAt(0)-0x966}).replace(/\s+/g,' ').trim();k=k.replace(/^(a|an|the|my|his)\s+/,'');if(k.length>4&&/[^s]s$/.test(k))k=k.slice(0,-1);return k||s.toLowerCase()}
+   Devanagari spellings that read the same share a key: with or without nukta, ॲ typed three ways, and ५० / 50. The two ways to type the ऱ्य of दुसऱ्या share one too, kept apart from र्य: दऱ्या (valleys) is not दर्या (sea). */
+function normKey(s){var k=s.toLowerCase().normalize('NFKD').replace(/र(?:\u093c\u094d|\u094d\u200d)/g,'\u0931\u094d').replace(/[\u0300-\u036f\u093c\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe00-\ufe0f\ufe20-\ufe2f\u{e0100}-\u{e01ef}]/gu,'').replace(/[^\p{L}\p{M}\p{N}\s]/gu,'').replace(/अॅ|ऍ/g,'ॲ').replace(/[०-९]/g,function(d){return d.charCodeAt(0)-0x966}).replace(/\s+/g,' ').trim();k=k.replace(/^(a|an|the|my|his)\s+/,'');if(k.length>4&&/[^s]s$/.test(k))k=k.slice(0,-1);return k||s.toLowerCase()}
 var DEVA=/[\u0900-\u097f]/;
 /* marks an element holding Devanagari, so style.css can give it looser line-height and no letter-spacing */
 function dl(s){return DEVA.test(s||'')?' lang="mr"':''}
@@ -59,15 +59,15 @@ var STR={
     waiting:'Waiting for answers…',votes:function(n){return n+(n===1?' vote':' votes')},answers:function(n){return n+(n===1?' answer':' answers')}
   },
   mr:{
-    pick:'भाषा निवडा',of:function(i,n){return i+' / '+n},inWait:'तुम्ही आलात, मस्त! होस्ट खेळ सुरू करेपर्यंत जरा थांबा…',
+    pick:'भाषा निवडा',of:function(i,n){return i+' / '+n},inWait:'मस्त, तुम्ही आलात! खेळ सुरू होईपर्यंत जरा थांबा…',
     yours:function(n){return n>1?'तुमची उत्तरं':'तुमचं उत्तर'},another:function(n,max){return 'आणखी एक उत्तर द्या ('+max+' पैकी '+n+(n>1?' दिली':' दिलं')+')'},
-    hint:'इथे लिहा…',anon:'तुमचं नाव दिसणार नाही',send:'पाठवा',vote:'मत द्या',change:'उत्तर बदला',closed:'वेळ संपली.',onTv:'निकाल टीव्हीवर बघा.',sent:'उत्तर पोचलं! निकाल टीव्हीवर दिसेल.',
+    hint:'इथे लिहा…',anon:'तुमचं नाव दिसणार नाही',send:'पाठवा',vote:'मत द्या',change:'उत्तर बदला',closed:'वेळ संपली.',onTv:'निकाल टीव्हीवर बघा.',sent:'पोचलं! निकाल टीव्हीवर दिसेल.',
     photoN:function(l){return 'फोटो '+l},optionN:function(n){return 'पर्याय '+n},
-    late:'थोडा उशीर झाला! हा प्रश्न आत्ताच बंद झाला.',noSend:'उत्तर गेलं नाही. इंटरनेट चालू आहे का बघा आणि परत पाठवा.',empty:'आधी उत्तर लिहा.',
+    late:'थोडा उशीर झाला! हा प्रश्न आत्ताच बंद झाला.',noSend:'पाठवता आलं नाही. इंटरनेट चालू आहे का बघा आणि परत पाठवा.',empty:'आधी उत्तर लिहा.',
     exactErr:function(w,n){return (w>1?'बरोबर '+w+' शब्द हवेत.':'फक्त 1 शब्द हवा.')+' तुम्ही '+n+(n===1?' लिहिलाय.':' लिहिलेत.')},
     connecting:'कनेक्ट होतंय…',noServer:'खेळाशी कनेक्ट होता आलं नाही',noServerHelp:'इंटरनेट चालू आहे का बघा आणि पेज परत उघडा.',
     answerOn:'फोनवर उत्तर द्या',exactOn:function(w){return 'फोनवर उत्तर द्या · '+(w>1?'बरोबर '+w+' शब्दांत':'फक्त 1 शब्दात')},voteOn:'फोनवर मत द्या',
-    joined:function(n){return n+' जण सामील'},scan:'सामील व्हायला स्कॅन करा',noQr:'QR दिसत नाहीये',tvClosed:'वेळ संपली',
+    joined:function(n){return n+(n===1?' जण आलाय':' जण आलेत')},scan:'खेळायला स्कॅन करा',noQr:'QR उपलब्ध नाही',tvClosed:'वेळ संपली',
     ansPre:function(tot){return tot+' पैकी'},ansPost:function(n){return n===1?'जणाने उत्तर दिलं':'जणांनी उत्तर दिलं'},
     waiting:'उत्तरांची वाट बघतोय…',votes:function(n){return n+(n===1?' मत':' मतं')},answers:function(n){return n+(n===1?' उत्तर':' उत्तरं')}
   }
@@ -75,6 +75,8 @@ var STR={
 function isLang(l){return LANGS.some(function(x){return x.id===l})}
 function L(lang,k){var t=STR[lang]&&STR[lang][k]!=null?STR[lang]:STR.en,v=t[k];return typeof v==='function'?v.apply(null,Array.prototype.slice.call(arguments,2)):v}
 function tr(o,f,lang){var v=lang===LANGS[0].id?null:o[f+'_'+lang];return v&&clean(v)?v:o[f]}
+/* what a screen shows of the options, for its redraw check: leaves out translations it is not showing */
+function shownOpts(q){return (q.options||[]).map(function(o){return [o.id,o.label,o.photo]})}
 /* copies of a question / the settings with every translatable field in one language; the rest of the app reads them as usual */
 function locQ(q,lang){if(!q||lang===LANGS[0].id)return q;return Object.assign({},q,{text:tr(q,'text',lang),hint:tr(q,'hint',lang),photoCaption:tr(q,'photoCaption',lang),options:(q.options||[]).map(function(o){return Object.assign({},o,{label:tr(o,'label',lang)})})})}
 function locCfg(c,lang){if(lang===LANGS[0].id)return c;return Object.assign({},c,{title:tr(c,'title',lang),tagline:tr(c,'tagline',lang),finale:tr(c,'finale',lang)})}
@@ -86,14 +88,15 @@ function tvLang(){var l=cfg().tvLang;return isLang(l)?l:LANGS[0].id}
 
 /* ================= constants ================= */
 /* v, vq / w, wq: Devanagari partners for the display and body fonts, loaded only once Devanagari is on screen (see showDeva).
-   Check a new one inside lang="mr" with पार्टी, श्रीखंड, उठल्यावर: some (Martel, Palanquin Dark) break joined letters there. */
+   Check a new one inside lang="mr" with पार्टी, श्रीखंड, उठल्यावर: some (Martel, Palanquin Dark) break joined letters there.
+   Check ०१२३ too: Hind and Poppins draw them as 0123. */
 var FONT_PAIRS={
-  stage:{name:'Stage: Bricolage + DM Sans',d:'Bricolage Grotesque',dw:800,dq:'Bricolage+Grotesque:wght@700;800',b:'DM Sans',bq:'DM+Sans:wght@400;500;700',v:'Anek Devanagari',vq:'Anek+Devanagari:wght@800',w:'Hind',wq:'Hind:wght@400;500;600;700'},
+  stage:{name:'Stage: Bricolage + DM Sans',d:'Bricolage Grotesque',dw:800,dq:'Bricolage+Grotesque:wght@700;800',b:'DM Sans',bq:'DM+Sans:wght@400;500;700',v:'Anek Devanagari',vq:'Anek+Devanagari:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   gala:{name:'Gala: Playfair + Lato',d:'Playfair Display',dw:800,dq:'Playfair+Display:wght@700;800',b:'Lato',bq:'Lato:wght@400;700',v:'Noto Serif Devanagari',vq:'Noto+Serif+Devanagari:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   poster:{name:'Poster: Archivo Black + Archivo',d:'Archivo Black',dw:400,dq:'Archivo+Black',b:'Archivo',bq:'Archivo:wght@400;500;700',v:'Anek Devanagari',vq:'Anek+Devanagari:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   arcade:{name:'Arcade: Bungee + Nunito',d:'Bungee',dw:400,dq:'Bungee',b:'Nunito',bq:'Nunito:wght@400;600;700',v:'Baloo 2',vq:'Baloo+2:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
   friendly:{name:'Friendly: Baloo 2 + Nunito',d:'Baloo 2',dw:800,dq:'Baloo+2:wght@700;800',b:'Nunito',bq:'Nunito:wght@400;600;700',v:'Baloo 2',vq:'Baloo+2:wght@700;800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'},
-  edgy:{name:'Edgy: Syne + Manrope',d:'Syne',dw:800,dq:'Syne:wght@700;800',b:'Manrope',bq:'Manrope:wght@400;500;700',v:'Poppins',vq:'Poppins:wght@800',w:'Hind',wq:'Hind:wght@400;500;600;700'}
+  edgy:{name:'Edgy: Syne + Manrope',d:'Syne',dw:800,dq:'Syne:wght@700;800',b:'Manrope',bq:'Manrope:wght@400;500;700',v:'Baloo 2',vq:'Baloo+2:wght@800',w:'Mukta',wq:'Mukta:wght@400;500;600;700'}
 };
 var DEVA_SYS="'Kohinoor Devanagari','Noto Sans Devanagari','Nirmala UI'";
 var PRESETS={
@@ -397,16 +400,17 @@ function createTV(root){
     var sc=t.scale||1;
     if(phase==='lobby'){
       var link=esc(String(ctx.joinUrl).replace(/^https?:\/\//,'')).replace(/\//g,'/<wbr>');
-      stage.innerHTML=rings+'<div class="lobby"><h1'+dl(c.title)+'>'+esc(c.title)+'</h1><p'+dl(c.tagline)+'>'+esc(c.tagline)+'</p><div class="qr-card" data-k="qr"></div><div class="joinurl">'+link+'</div><div class="joined" data-k="guests"></div></div>';
+      stage.innerHTML=rings+'<div class="lobby"><h1'+dl(c.title)+(DEVA.test(c.title)&&vlen(c.title)>18?' style="font-size:56px"':'')+'>'+esc(c.title)+'</h1><p'+dl(c.tagline)+'>'+esc(c.tagline)+'</p><div class="qr-card" data-k="qr"></div><div class="joinurl">'+link+'</div><div class="joined" data-k="guests"></div></div>';
       qrInto($('[data-k=qr]',stage),ctx.joinUrl,260,ctx.lang);
     }else if(phase==='end'){
-      stage.innerHTML=rings+'<div class="end"><h1'+dl(c.finale)+'>'+esc(c.finale)+'</h1></div>';
+      var fl=vlen(c.finale);/* Devanagari lines are taller, so a long finale needs smaller type to fit */
+      stage.innerHTML=rings+'<div class="end"><h1'+dl(c.finale)+(DEVA.test(c.finale)&&fl>70?' style="font-size:'+(fl<120?76:56)+'px"':'')+'>'+esc(c.finale)+'</h1></div>';
     }else if(phase==='collect'){
       var len=vlen(q.text),fs=(len<40?88:len<70?70:len<110?56:46)*sc,kick=q.kind==='text'?(q.exactWords?L(ctx.lang,'exactOn',q.exactWords):L(ctx.lang,'answerOn')):L(ctx.lang,'voteOn');
       var extra='';
       if(q.kind==='choice')extra='<div class="opt-row">'+(q.options||[]).map(function(o,i){return '<span class="opt-chip"'+dl(o.label)+'><b>'+String.fromCharCode(65+i)+'</b>'+esc(o.label)+'</span>'}).join('')+'</div>';
       if(q.kind==='photochoice'){var n=(q.options||[]).length;extra='<div class="ptiles" style="grid-template-columns:repeat('+(n<=4?Math.max(n,1):3)+',minmax(0,1fr));height:250px">'+(q.options||[]).map(function(o,i){return '<div class="ptile"><div class="pimg'+(o.photo?'':' ph')+'" '+(o.photo?'style="background-image:url('+blobUrl(o.photo)+')"':'')+'></div><div class="pcap"><span class="plabel"'+dl(o.label)+'>'+String.fromCharCode(65+i)+(o.label?' · '+esc(o.label):'')+'</span></div></div>'}).join('')+'</div>'}
-      stage.innerHTML=rings+headHTML(ctx)+'<div class="c-body">'+photoPanel(q)+'<div class="c-main"><div class="kicker">'+esc(kick)+'</div><h1 class="q-h"'+dl(q.text)+' style="font-size:'+(q.kind==='photochoice'?Math.min(fs,56):fs)+'px">'+esc(q.text)+'</h1>'+extra+'</div></div><div class="c-foot"><div class="count"><span data-k="pre"></span><b data-k="ans">0</b><span data-k="post"></span><span class="closed" data-k="lock"></span></div><div class="minqr"><div class="qrbox" data-k="mqr"></div><span>'+L(ctx.lang,'scan')+'</span></div></div>';
+      stage.innerHTML=rings+headHTML(ctx)+'<div class="c-body">'+photoPanel(q)+'<div class="c-main"><div class="kicker">'+esc(kick)+'</div><h1 class="q-h"'+dl(q.text)+' style="font-size:'+(q.kind==='photochoice'?Math.min(fs,DEVA.test(q.text)&&len>=70?44:56):fs)+'px">'+esc(q.text)+'</h1>'+extra+'</div></div><div class="c-foot"><div class="count"><span data-k="pre"></span><b data-k="ans">0</b><span data-k="post"></span><span class="closed" data-k="lock"></span></div><div class="minqr"><div class="qrbox" data-k="mqr"></div><span>'+L(ctx.lang,'scan')+'</span></div></div>';
       qrInto($('[data-k=mqr]',stage),ctx.joinUrl,76,ctx.lang);
     }else{
       var kind=displayFor(q);
@@ -417,7 +421,7 @@ function createTV(root){
   function update(ctx){
     var q=ctx.q;phase=ctx.phase;if(!q&&phase!=='end')phase='lobby';if(phase==='lobby'||phase==='end'){}
     var t=ctx.th,c=ctx.cfg;
-    var s=[phase,ctx.lang,t.font,t.pattern,t.align,t.scale,t.radius,c.title,c.tagline,c.finale,ctx.joinUrl,q?JSON.stringify([q.id,q.text,q.accent,q.display,q.kind,q.photo,q.photoCaption,q.options,q.exactWords,q.cloudAnim]):'',ctx.idx,ctx.total].join('§');
+    var s=[phase,ctx.lang,t.font,t.pattern,t.align,t.scale,t.radius,c.title,c.tagline,c.finale,ctx.joinUrl,q?JSON.stringify([q.id,q.text,q.accent,q.display,q.kind,q.photo,q.photoCaption,shownOpts(q),q.exactWords,q.cloudAnim]):'',ctx.idx,ctx.total].join('§');
     /* cloud build-up: on a live switch to results, in previews, or on a fresh load shortly after the reveal */
     var prevPh=lastPh,prevReady=lastReady,prevQ=lastQid;lastPh=phase;lastReady=!!(ctx.stateReady||ctx.preview);lastQid=q?q.id:null;aopt=null;
     if(phase==='reveal'&&ctx.preview)aopt={t0:Date.now()};
@@ -468,7 +472,7 @@ function createPlay(root,opts){
     var c=pctx(),q=c.q,m=q?mine(q):[],g=locCfg(cfg(),lang);
     if(!preview)document.documentElement.lang=lang;
     if(q&&q.id!==lastQ){lastQ=q.id;draft='';selected=null;editing=false;err=null}
-    var s=[lang,c.phase,c.locked,q?JSON.stringify([q.id,q.text,q.kind,q.options,q.photo,q.maxLen,q.hint,q.exactWords,q.maxPerGuest,q.accent]):'',m.map(function(a){return a.id+a.v}).join(','),editing,theme().font,theme().scale,S.state.qid,g.title,g.finale,!q||c.phase==='lobby'?g.tagline:'',S.qs.length].join('§');
+    var s=[lang,c.phase,c.locked,q?JSON.stringify([q.id,q.text,q.kind,shownOpts(q),q.photo,q.maxLen,q.hint,q.exactWords,q.maxPerGuest,q.accent]):'',m.map(function(a){return a.id+a.v}).join(','),editing,theme().font,theme().scale,S.state.qid,g.title,g.finale,!q||c.phase==='lobby'?g.tagline:'',S.qs.length].join('§');
     if(!force&&s===sig)return;sig=s;
     if(lang==='mr'||DEVA.test(s))showDeva();
     var h=head(c),A='',Bt='';
@@ -515,7 +519,7 @@ function createPlay(root,opts){
     var send=$('#send',ph);
     if(send)send.addEventListener('click',function(){
       if(q.kind==='text'){
-        var v=clean(cut(draft,q.maxLen||80));if(!v){err=['empty'];render(true);return}
+        var v=clean(cut(draft,Infinity));/* only the row size limit: the box already holds to maxLen, unless the host lowered it since */if(!v){err=['empty'];render(true);return}
         if(q.exactWords){var n=wordCount(v);if(n!==q.exactWords){err=['exactErr',q.exactWords,n];render(true);return}}
         submit(q,v);
       }else if(selected)submit(q,selected);
