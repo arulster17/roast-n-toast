@@ -311,6 +311,7 @@ body.r-play{overflow:hidden}
 .rn,.host.run .h-grid{display:none}
 .host.run{height:100vh;overflow:hidden}
 .host.run .rn{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;width:100%;max-width:1080px;margin:0 auto;padding:14px 24px 16px}
+@media (min-width:1400px) and (min-height:800px){.host.run .rn{max-width:1240px}}
 @media (min-width:1600px){.host.run .rn{max-width:1400px}}
 .rn-top{flex:none;display:flex;flex-direction:column;gap:10px}
 .rn-st{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:20px}
@@ -342,8 +343,13 @@ body.r-play{overflow:hidden}
 .rn-ans{flex:2 1 0;min-height:150px;display:flex}
 .rn-ans .h-sec{flex:1;min-width:0;min-height:0}
 .rn-ans .h-title{font-size:14px}
+.rn-ans [data-hint]::after{content:attr(data-hint);margin-left:10px;font-weight:400}
+.rn-ans.nopick [data-feat]{display:none}
 .rn-ans .mlist{max-height:none;min-height:0;font-size:16px}
 .rn-ans .mrow .lnk{font-size:15px;padding:5px 4px}
+@media (min-height:800px){.rn-cue{font-size:26px}}
+/* a small laptop with the browser's own bars showing: shrink a little so the answer list stays on screen */
+@media (max-height:680px){.host.run .rn{gap:8px;padding:10px 24px}.rn-go .hbtn,.rn-done{min-height:60px}.rn-body{gap:8px}.rn-pv{min-height:165px;margin-top:0}.rn-ans{min-height:110px}}
 /* host sign-in */
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .login-c{width:100%;max-width:340px;display:flex;flex-direction:column;gap:16px}

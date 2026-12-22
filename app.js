@@ -718,10 +718,11 @@ function createHost(root){
     put('#rn-go','<button class="hbtn" type="button" data-act="prev"'+(i>0||(ph==='end'&&q)?'':' disabled')+'>Back</button>'+(big?'<button class="hbtn pri" type="button" data-act="'+big[0]+'"'+(n?'':' disabled')+'>'+big[1]+'</button>':'<div class="rn-done">'+box+'</div>'));
     put('#rn-sub',sub.join(''));put('#rn-kbd',ph==='load'?'':(big?'→ or Space: next · ':'')+'←: back');
     var cue=live?clean(q.cue):'';$r('#rn-cue').hidden=!cue;put('#rn-cue','<b>Your cue</b>'+esc(cue));
-    $r('#rn-next').hidden=!next;put('#rn-next',next);
+    $r('#rn-next').hidden=!next;put('#rn-next',next);$r('#rn-next').title=$r('#rn-next').textContent;
     var pk=H.pv==='peek';$r('.rn-pv').classList.toggle('pk',pk);
     put('#rn-cap','<span>'+(pk?'Peek: results so far. Only you see this.':'What the room sees')+'</span>'+(ph==='collect'?'<button class="hbtn sm" type="button" data-peek="1" aria-pressed="'+pk+'">'+(pk?'Stop peeking':'Peek at results')+'</button>':''));
-    $r('#rn-ans').hidden=!(live&&q.kind==='text');
+    var d=q?displayFor(q):'';$r('#rn-ans').hidden=!(live&&q.kind==='text');$r('#rn-ans').classList.toggle('nopick',d==='cloud');/* a pick changes nothing on a word cloud */
+    ansEl.querySelector('.h-title span').dataset.hint=d==='wall'?'Hide takes one off the TV. Pick puts one on the big card.':d==='spotlight'?'Hide takes one off the TV. Pick one before showing results and it comes up first.':'Hide takes one off the TV.';
   }
   root.addEventListener('click',function(e){
     var el=e.target.closest('button');if(!el)return;
