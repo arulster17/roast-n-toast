@@ -583,6 +583,7 @@ async function saveQ(id,patch){
 async function saveCfg(patch){
   var cur=S.config||Object.assign({},DEFAULT_CFG);
   var next=Object.assign({},cur,patch);if(patch.theme)next.theme=Object.assign({},cur.theme||{},patch.theme);
+  next.t=Date.now();/* makes every write unique, so staleEcho never mistakes another console's switch back to an earlier value for our own old write */
   S.config=next;applyTheme();tick();wrote('config',next);
   try{await DB.doc('config/main').set(next)}catch(e){toast('Could not save settings.')}
 }
@@ -640,7 +641,7 @@ async function removeSim(){
 
 function createHost(root){
   if(!S.canEdit)return createLogin(root);
-  var H={tab:'edit',edit:null,pv:'live',pvl:null,tv:null,ph:null,pend:{}};
+  var H={tab:'edit',edit:null,pv:'live',pvl:null,tv:null,ph:null,pend:{},pid:null};
   root.innerHTML='<div class="host"><header class="h-bar"><div class="h-brand">'+esc(cfg().title)+' <span>Host</span></div><div class="h-chips" id="chips"></div></header><div class="h-grid"><section class="h-col" id="col-l"><div class="h-title"><span>Questions</span><span id="runlen"></span></div><div id="qlist" class="qlist"></div><button class="hbtn sm" id="addq" type="button">Add question</button></section><section class="h-col" id="col-m"><div class="h-ctl" id="ctl"></div><div class="cue" id="cue" hidden></div><div class="h-pv"><div class="pv-tv"><div class="pv-bar"><div class="seg" role="group" aria-label="Preview"><button type="button" data-pv="live">Live</button><button type="button" data-pv="collect">Selected question</button><button type="button" data-pv="results">Selected results</button><button type="button" data-pv="peek" title="Real results for the live question. Only you see this.">Peek</button></div><div class="seg" role="group" aria-label="Preview language">'+LANGS.map(function(l){return '<button type="button" data-pvl="'+l.id+'" title="Language of these previews. Does not change the TV.">'+l.label+'</button>'}).join('')+'</div><span class="muted pv-note" id="pvnote"></span></div><div class="pv-box" id="pvtv"></div></div><div class="pv-phone"><div class="pv-ph"><div class="scaler" id="pvph"></div></div></div></div><div class="h-sec"><div class="h-title"><span>Answers</span><span id="mcount"></span></div><div class="mlist" id="modlist"></div></div></section><section class="h-col" id="col-r"><div class="tabs" role="tablist"><button type="button" data-tab="edit" role="tab">Question</button><button type="button" data-tab="look" role="tab">Theme</button><button type="button" data-tab="share" role="tab">Setup</button></div><div id="panel" class="panel"></div></section></div></div>';
   var $r=function(s){return $(s,root)};
   H.tv=createTV($r('#pvtv'));
@@ -734,10 +735,14 @@ function createHost(root){
     var d=$r('#del');if(d)confirmBtn(d,'Delete',async function(){var id=q.id;H.edit=null;try{await DB.doc('questions/'+id).delete()}catch(e){toast('Could not delete.')}if(S.state.qid===id)setState({qid:null,phase:'lobby'});buildEditor()});
     var mo=$r('#more');if(mo)mo.addEventListener('toggle',function(){H.more=mo.open});
   }
-  var flush=debounce(function(){var id=H.edit;if(!id)return;var pat=H.pend;H.pend={};if(Object.keys(pat).length)saveQ(id,pat)},400);
+  /* H.pend belongs to question H.pid, which may no longer be the selected one when it is saved */
+  function flushNow(){var pat=H.pend;H.pend={};if(H.pid&&Object.keys(pat).length)saveQ(H.pid,pat)}
+  var flush=debounce(flushNow,400);
   function editPatch(patch,now){
     var id=H.edit;if(!id)return;
-    if(now){saveQ(id,patch)}else{H.pend=Object.assign(H.pend,patch);var i=S.qs.findIndex(function(q){return q.id===id});if(i>-1)S.qs[i]=Object.assign({},S.qs[i],patch);tick();flush()}
+    if(H.pid!==id){flushNow();H.pid=id}
+    H.pend=Object.assign(H.pend,patch);
+    if(now)flushNow();else{var i=S.qs.findIndex(function(q){return q.id===id});if(i>-1)S.qs[i]=Object.assign({},S.qs[i],patch);tick();flush()}
   }
   /* --- theme panel --- */
   function buildLook(){
